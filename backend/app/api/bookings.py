@@ -7,7 +7,7 @@ from app.services import bookings as booking_service
 router = APIRouter()
 
 
-@router.post("/", response_model=BookingResponse)
+@router.post("", response_model=BookingResponse)
 def create_booking(data: BookingCreate, user: ApprovedOrgMember, db: DbDep) -> BookingResponse:
     return booking_service.create_booking(db, user, data)
 

@@ -7,7 +7,7 @@ from app.services import listings as listing_service
 router = APIRouter()
 
 
-@router.post("/", response_model=ListingResponse)
+@router.post("", response_model=ListingResponse)
 def create_listing(data: ListingCreate, user: HouseholdUser, db: DbDep) -> ListingResponse:
     return listing_service.create_listing(db, user, data)
 
@@ -17,7 +17,7 @@ def my_listings(user: HouseholdUser, db: DbDep) -> list[ListingResponse]:
     return listing_service.get_my_listings(db, user)
 
 
-@router.get("/", response_model=list[ListingResponse])
+@router.get("", response_model=list[ListingResponse])
 def browse_listings(user: ApprovedOrgMember, db: DbDep) -> list[ListingResponse]:
     return listing_service.get_available_listings(db)
 

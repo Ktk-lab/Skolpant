@@ -19,9 +19,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 
 def _ensure_admin() -> None:
+    from sqlalchemy.exc import IntegrityError
+
     db = SessionLocal()
     try:
-        if not db.query(User).filter(User.email == settings.admin_email).first():
+        exists = db.query(User).filter(User.email == settings.admin_email).first()
+        if not exists:
             db.add(
                 User(
                     email=settings.admin_email,
@@ -30,12 +33,15 @@ def _ensure_admin() -> None:
                     role=UserRole.ADMIN,
                 )
             )
-            db.commit()
+            try:
+                db.commit()
+            except IntegrityError:
+                db.rollback()
     finally:
         db.close()
 
 
-app = FastAPI(title="Skolpant API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Skolpant API", version="0.1.0", lifespan=lifespan, redirect_slashes=False)
 
 app.add_middleware(
     CORSMiddleware,
